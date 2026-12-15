@@ -152,6 +152,13 @@ Origins einstellen. Unter Swarm eine Replik, internes Overlay mit MongoDB,
 Gateway und Pruefziel, Ingress nur im Testnetz; Secrets nicht ins Image bauen.
 Dies ist noch kein Swarm-Deployment.
 
+Hinter einem Reverse Proxy mit TLS-Terminierung (z. B. Traefik) zusaetzlich
+`ASPNETCORE_FORWARDEDHEADERS_ENABLED=true` setzen. Sonst sieht der Service
+`http` statt `https`, der Browser-`Origin` passt nicht und Schreibzugriffe aus
+der UI enden mit 403 "Cross-origin writes are not allowed.". Der Proxy muss
+`X-Forwarded-Proto` setzen und den Original-`Host` weitergeben (Traefik-Standard).
+Den Container nur ueber den Proxy erreichbar machen.
+
 ## Tests
 
 ```powershell
