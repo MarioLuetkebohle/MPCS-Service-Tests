@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MPCS-Szenariotests</title>
+  <link rel="stylesheet" href="app.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>MPCS-Szenariotests</h1>
+      <p>Gateway-Nachrichten senden und den anschließenden API-Zustand gegen eine JSON-Referenz prüfen.</p>
+    </header>
+    <aside class="notice">
+      <strong>Nur im isolierten Netzwerk verwenden – keine Authentifizierung.</strong>
+      Nachrichten werden je Lauf einmal gesendet, niemals automatisch erneut.
+      Nach allen Schritten und der Wartezeit erfolgt genau ein Prüf-GET.
+      Der JSON-Vergleich berücksichtigt Datentypen: Objektfelder sind ungeordnet, Arrays geordnet.
+      Ziel-URLs müssen einen serverseitig freigegebenen Ursprung verwenden (Targets:AllowedOrigins).
+    </aside>
+    <p id="message" role="status" aria-live="polite"></p>
+    <section aria-labelledby="scenarios-heading">
+      <h2 id="scenarios-heading">Szenarioverwaltung</h2>
+      <div class="toolbar">
+        <label class="grow">Gespeichertes Szenario
+          <select id="scenario-select"><option value="">Bitte auswählen</option></select>
+        </label>
+        <button id="load" type="button">Laden</button>
+        <button id="refresh" type="button">Liste aktualisieren</button>
+        <button id="new" type="button">Neu</button>
+        <button id="delete" type="button" class="danger">Löschen</button>
+      </div>
+      <p id="save-state">Neues, noch nicht gespeichertes Szenario.</p>
+    </section>
+    <form id="scenario-form">
+      <fieldset id="editor">
+        <legend>Konfiguration</legend>
+        <div class="grid">
+          <label>Szenarioname<input id="name" required maxlength="200" autocomplete="off"></label>
+          <label>Gateway-URL (vollständig, einschließlich /v1/messages)
+            <input id="gateway-url" type="url" required placeholder="http://gateway:8080/v1/messages">
+          </label>
+          <label>Prüf-URL (vollständige GET-URL)
+            <input id="check-url" type="url" required placeholder="http://api:8080/v1/dpps/...">
+          </label>
+          <label>Wartezeit vor Prüfung (ms)
+            <input id="wait" type="number" min="0" max="300000" step="1" value="2000" required>
+          </label>
+          <label>Erwarteter HTTP-Status der Prüfung
+            <input id="expected-status" type="number" min="100" max="599" step="1" value="200" required>
+          </label>
+          <label>Ignorierte JSON-Pointer (einer je Zeile)
+            <textarea id="ignored-paths" rows="3" placeholder="/lastData&#10;/traits/combinedUpdate"></textarea>
+            <small>RFC 6901: z. B. /lastData oder /traits/combinedUpdate; ~1 für / und ~0 für ~. Keine Wildcards; fehlende Pfade bleiben ohne Wirkung.</small>
+          </label>
+        </div>
+        <section aria-labelledby="steps-heading">
+          <h2 id="steps-heading">Nachrichtenschritte <span id="step-count">0 / 100</span></h2>
+          <label>JSON-Dateien hinzufügen (mehrere auswählbar)
+            <input id="step-files" type="file" accept=".json,application/json" multiple>
+          </label>
+          <p class="hint">Je Datei eine Gateway-Nachricht mit Topic, optional header und payload. Maximal 1 MiB je Datei, 100 Schritte und 4 MiB je Szenario. Pausen: 0 bis 60000 ms. Die Reihenfolge unten bestimmt die Sendereihenfolge.</p>
+          <ol id="steps"></ol>
+        </section>
+        <section aria-labelledby="reference-heading">
+          <h2 id="reference-heading">Erwartete JSON-Referenz</h2>
+          <label>Referenzdatei laden (max. 1 MiB)
+            <input id="reference-file" type="file" accept=".json,application/json">
+          </label>
+          <label>Referenz anzeigen / bearbeiten
+            <textarea id="reference" rows="12" spellcheck="false" required placeholder="{ }"></textarea>
+          </label>
+        </section>
+      </fieldset>
+      <div class="toolbar actions">
+        <button id="save" type="submit">In MongoDB speichern</button>
+        <button id="start" type="button" class="primary">Gespeichertes Szenario starten</button>
+      </div>
+      <p class="hint">Vor dem Start Änderungen speichern. Während eines Laufs ist die Bearbeitung gesperrt.</p>
+    </form>
+    <section aria-labelledby="runs-heading">
+      <h2 id="runs-heading">Ausführungen</h2>
+      <div class="toolbar">
+        <label class="grow">Letzte 25 Läufe<select id="run-select"><option value="">Noch kein Lauf</option></select></label>
+        <button id="refresh-runs" type="button">Läufe aktualisieren</button>
+        <button id="resume-poll" type="button" hidden>Überwachung fortsetzen (nur GET)</button>
+      </div>
+      <p id="run-status" role="status" aria-live="polite">Noch kein Lauf ausgewählt.</p>
+      <progress id="progress" value="0" max="1" aria-label="Abgeschlossene Nachrichtenschritte"></progress>
+      <p id="run-error" class="error"></p>
+      <div id="step-results"></div>
+      <h3>Vergleichsergebnis</h3>
+      <p id="check-status">Keine Prüfung vorhanden.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>JSON-Pointer</th><th>Erwartet</th><th>Tatsächlich</th></tr></thead>
+          <tbody id="differences"></tbody>
+        </table>
+      </div>
+      <details>
+        <summary>Tatsächliche Prüfantwort</summary>
+        <pre id="actual-response">Noch nicht vorhanden.</pre>
+      </details>
+    </section>
+  </main>
+</body>
+</html>

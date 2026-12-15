@@ -1,0 +1,65 @@
+@baseUrl = http://localhost:5092
+@scenarioId = REPLACE_WITH_SCENARIO_ID
+@runId = REPLACE_WITH_RUN_ID
+
+### Szenario mit einer Nachricht und GET-Pruefung anlegen
+POST {{baseUrl}}/api/scenarios
+Content-Type: application/json
+
+{
+  "name": "Traits setzen",
+  "gatewayUrl": "http://localhost:5090/v1/messages",
+  "checkUrl": "http://localhost:5091/machines/test-device",
+  "waitBeforeCheckMs": 2000,
+  "expectedStatusCode": 200,
+  "ignoredPaths": ["/lastData"],
+  "steps": [
+    {
+      "name": "traits.json",
+      "body": "{\"Topic\":\"cmraw.traits.json.v1\",\"header\":\"test-device\",\"payload\":{\"m2mDeviceId\":\"test-device\",\"touchlessCoffee\":true}}",
+      "pauseAfterMs": 0
+    }
+  ],
+  "reference": "{\"traits\":{\"touchlessCoffee\":true}}"
+}
+
+### Szenarien auflisten
+GET {{baseUrl}}/api/scenarios
+
+### Szenario laden
+GET {{baseUrl}}/api/scenarios/{{scenarioId}}
+
+### Vollstaendig ersetzen (wie POST)
+PUT {{baseUrl}}/api/scenarios/{{scenarioId}}
+Content-Type: application/json
+
+{
+  "name": "Traits setzen",
+  "gatewayUrl": "http://localhost:5090/v1/messages",
+  "checkUrl": "http://localhost:5091/machines/test-device",
+  "waitBeforeCheckMs": 1000,
+  "ignoredPaths": [],
+  "steps": [
+    {
+      "name": "traits.json",
+      "body": "{\"Topic\":\"cmraw.traits.json.v1\",\"header\":\"test-device\",\"payload\":{\"touchlessCoffee\":true}}",
+      "pauseAfterMs": 0
+    }
+  ],
+  "reference": "{\"traits\":{\"touchlessCoffee\":true}}"
+}
+
+### Gespeicherten Stand einmal ausfuehren; 202 mit Location
+POST {{baseUrl}}/api/scenarios/{{scenarioId}}/runs
+
+### Fortschritt und Ergebnis
+GET {{baseUrl}}/api/runs/{{runId}}
+
+### Letzte 25 Laeufe (ohne Szenario-Snapshot)
+GET {{baseUrl}}/api/runs?scenarioId={{scenarioId}}
+
+### Loeschen (Laufhistorie bleibt)
+DELETE {{baseUrl}}/api/scenarios/{{scenarioId}}
+
+### Unbekannt: 404
+GET {{baseUrl}}/api/scenarios/unknown

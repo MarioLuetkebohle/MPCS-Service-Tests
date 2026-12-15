@@ -1,0 +1,11 @@
+bin/
+obj/
+TestResults/
+*.user
+*.suo
+.vs/
+**/appsettings.Development.json
+.env
+.env.*
+!.env.example
+.DS_Store

@@ -1,0 +1,12 @@
+**
+!MpcsTestService/
+!MpcsTestService/**
+**/bin/
+**/obj/
+**/TestResults/
+**/appsettings.Development.json
+**/.env
+**/.env.*
+**/*.user
+**/*.pfx
+**/*.key

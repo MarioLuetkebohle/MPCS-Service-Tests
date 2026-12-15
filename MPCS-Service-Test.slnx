@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="MpcsTestService/MpcsTestService.csproj" />
+  <Project Path="MpcsTestService.Tests/MpcsTestService.Tests.csproj" />
+</Solution>
