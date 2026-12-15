@@ -1,4 +1,4 @@
-# MPCS-Service-Test
+# MPCS-Service-Tests
 
 Test-Service mit Web-UI: sendet hochgeladene Nachrichten nacheinander an den
 Kafka-Gateway, ruft danach einen Pruef-Endpunkt (optional mit Keycloak-Token)
